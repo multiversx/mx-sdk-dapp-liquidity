@@ -20,7 +20,7 @@ export async function checkAccount({
   };
 
   return await axios.get<CheckAccountDto>(
-    `/user/checkAccount?walletAddress=${walletAddress}&chainId=${chainId}`,
+    `/user/checkAccount?walletAddress=${encodeURIComponent(walletAddress)}&chainId=${encodeURIComponent(chainId)}`,
     config
   );
 }

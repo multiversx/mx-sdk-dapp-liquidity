@@ -1,9 +1,6 @@
-import { IPlainTransactionObject as MvxTransactions } from '@multiversx/sdk-core/out';
+import type { IPlainTransactionObject as MvxTransactions } from '@multiversx/sdk-core';
 import { TransactionInstructionCtorFields } from '@solana/web3.js';
-import {
-  TransactionBase,
-  Transaction as ViemTransaction
-} from 'viem/types/transaction';
+import type { TransactionBase, Transaction as ViemTransaction } from 'viem';
 
 export type BaseTransaction = {
   to: `0x${string}`;

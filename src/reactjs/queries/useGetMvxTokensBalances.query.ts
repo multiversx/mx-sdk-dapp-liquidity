@@ -18,7 +18,7 @@ export const useGetMvxTokensBalancesQuery = ({
   const tokenIdentifiers = useMemo(() => {
     return tokens.map(({ address }) => address);
   }, [tokens]);
-  const url = `${apiURL}/accounts/${mvxAddress}/tokens?identifiers=${tokenIdentifiers}`;
+  const url = `${apiURL}/accounts/${encodeURIComponent(mvxAddress ?? '')}/tokens?identifiers=${tokenIdentifiers.map(encodeURIComponent).join(',')}`;
 
   const config: AxiosRequestConfig = {
     headers: {

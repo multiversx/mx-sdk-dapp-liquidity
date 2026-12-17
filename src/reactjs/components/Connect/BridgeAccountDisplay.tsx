@@ -37,6 +37,12 @@ export const BridgeAccountDisplay = ({
     ? namespaceAddress
     : namespaceAddress ?? account.address;
 
+  const explorerUrl = activeChain?.blockExplorerUrls?.[0];
+  const addressExplorerUrl =
+    explorerUrl && displayAddress
+      ? `${explorerUrl.replace(/\/+$/, '')}/address/${encodeURIComponent(displayAddress)}`
+      : '';
+
   const handleDisconnect = async (e: React.MouseEvent<HTMLButtonElement>) => {
     try {
       e.preventDefault();
@@ -65,7 +71,7 @@ export const BridgeAccountDisplay = ({
         <div className="liq-flex liq-items-center liq-justify-between">
           <div className="liq-flex liq-max-w-[10rem] liq-items-center liq-gap-1">
             <MxLink
-              to={`${activeChain?.blockExplorerUrls?.[0]}/address/${displayAddress}`}
+              to={addressExplorerUrl}
               target="_blank"
               showExternalIcon={false}
               className="!liq-relative"

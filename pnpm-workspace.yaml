@@ -1,4 +1,5 @@
 allowBuilds:
+  '@parcel/watcher': false
   '@reown/appkit': false
   '@swc/core': false
   bigint-buffer: false
@@ -6,3 +7,17 @@ allowBuilds:
   keccak: false
   protobufjs: false
   utf-8-validate: false
+
+# Security patches for vulnerable transitive dependencies (pnpm audit).
+# Scoped to the same major so no override changes a dependent's major version.
+overrides:
+  'axios@1': ^1.22.0
+  'bitcoinjs-lib@6': ^6.1.10
+  'cross-spawn@7': ^7.1.2
+  'pbkdf2@3': ^3.1.7
+  'postcss-selector-parser@6': ^6.1.6
+  'semver@6': ^6.3.2
+  'semver@7': ^7.8.6
+  '@walletconnect/jsonrpc-ws-connection>ws': ^7.5.15
+  'viem>ws': ^8.23.3
+  '@solana/rpc-subscriptions-channel-websocket>ws': ^8.23.3

@@ -11,7 +11,11 @@ module.exports = {
   testEnvironment: 'jsdom',
   modulePaths: ['<rootDir>/src'],
   transform: {
-    '^.+\\.(ts|js|tsx|jsx)$': ['@swc/jest']
+    '^.+\\.(ts|js|tsx|jsx)$': [
+      '@swc/jest',
+      // Match tsconfig's `jsx: react-jsx` so specs can render JSX without importing React.
+      { jsc: { transform: { react: { runtime: 'automatic' } } } }
+    ]
   },
   transformIgnorePatterns: ['node_modules/(^.+\\\\.(ts|js|tsx|jsx)$)'],
   testMatch: [

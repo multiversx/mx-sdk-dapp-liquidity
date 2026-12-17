@@ -1,4 +1,4 @@
-import { IPlainTransactionObject } from '@multiversx/sdk-core/out';
+import type { IPlainTransactionObject } from '@multiversx/sdk-core';
 import { AppKit } from '@reown/appkit/react';
 import { AppKitNetwork } from '@reown/appkit-common';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

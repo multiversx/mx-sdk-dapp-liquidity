@@ -20,7 +20,7 @@ export async function getTokensBalances({
   };
 
   return await axios.get<TokenBalanceDTO[]>(
-    `/tokens/balances/${userAddress}/${chainId}`,
+    `/tokens/balances/${encodeURIComponent(userAddress)}/${encodeURIComponent(chainId)}`,
     config
   );
 }

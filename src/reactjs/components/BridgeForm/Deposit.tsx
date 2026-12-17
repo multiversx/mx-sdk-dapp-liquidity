@@ -8,7 +8,10 @@ import debounce from 'lodash/debounce';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useBridgeTokenSelection } from './hooks/useBridgeTokenSelection';
-import { resolveSigningChainType } from './utils/bridgeFormHelpers';
+import {
+  buildEvmSendParams,
+  resolveSigningChainType
+} from './utils/bridgeFormHelpers';
 import { MVX_CHAIN_IDS } from '../../../constants';
 import {
   assertAllTransactionsSigned,
@@ -19,7 +22,7 @@ import {
 import { ChainType } from '../../../types/chainType';
 import { TransactionNotSignedError } from '../../../types/errors';
 import { ProviderType } from '../../../types/providerType';
-import { BaseTransaction, ServerTransaction } from '../../../types/transaction';
+import { ServerTransaction } from '../../../types/transaction';
 import { useWeb3App } from '../../context/useWeb3App';
 import {
   sameBridgeApiChainId,
@@ -370,12 +373,12 @@ export const Deposit = ({
           try {
             switch (resolveSigningChainType(transaction, firstTokenChain)) {
               case ChainType.evm: {
-                const hash = await evm.signTransaction({
-                  ...(transaction as BaseTransaction),
-                  value: BigInt(transaction.value),
-                  gas: BigInt(transaction.gasLimit),
-                  account: bridgeAddress as `0x${string}`
-                });
+                const hash = await evm.signTransaction(
+                  buildEvmSendParams(transaction, {
+                    account: bridgeAddress as `0x${string}`,
+                    chainId: firstTokenChain?.chainId
+                  })
+                );
 
                 if (!hash) {
                   throw new TransactionNotSignedError(
@@ -496,7 +499,9 @@ export const Deposit = ({
             const message =
               e instanceof TransactionNotSignedError
                 ? e.message
-                : 'Transaction aborted';
+                : (e as Error)?.name === 'ConnectorChainMismatchError'
+                  ? 'Your wallet is on a different network. Switch to the source chain and try again.'
+                  : 'Transaction aborted';
 
             console.error(e);
             toast.dismiss();

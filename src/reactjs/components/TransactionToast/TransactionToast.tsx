@@ -38,7 +38,7 @@ export const TransactionToast = ({
           />
 
           <a
-            href={`${options.bridgeURL}/status/${hash}`}
+            href={`${options.bridgeURL}/status/${encodeURIComponent(hash)}`}
             target="_blank"
             className="liq-ml-auto liq-mr-0 liq-flex liq-items-center"
             rel="noreferrer"

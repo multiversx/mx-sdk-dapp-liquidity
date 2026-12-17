@@ -14,23 +14,22 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           ref: ${{ github.ref }}
           clean: true
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
-      - name: Update npm
-        run: npm install -g npm@latest
-
-      - name: Setup pnpm
-        run: npm install -g pnpm
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -41,26 +40,27 @@ jobs:
       - name: Build project
         run: pnpm build
 
-      - name: Get package info
+      - name: Resolve npm dist-tag
         id: package
-        uses: andreigiura/action-nodejs-package-info@v1.0.2
-
-      - name: Publish to npmjs alpha version
-        if: ${{ contains(steps.package.outputs.version, 'alpha') }}
         working-directory: dist
-        run: npm publish --tag alpha
-
-      - name: Publish to npmjs beta version
-        if: ${{ contains(steps.package.outputs.version, 'beta') }}
-        working-directory: dist
-        run: npm publish --tag beta
-
-      - name: Publish to npmjs next version
-        if: ${{ steps.package.outputs.is-release-candidate == 'true' }}
-        working-directory: dist
-        run: npm publish --tag next
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          case "$VERSION" in
+            *-alpha*) TAG=alpha ;;
+            *-beta*) TAG=beta ;;
+            *-rc*) TAG=next ;;
+            *-*)
+              echo "::error::Unrecognized prerelease version: $VERSION"
+              exit 1
+              ;;
+            *) TAG=latest ;;
+          esac
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Publishing $VERSION with dist-tag $TAG"
 
       - name: Publish to npmjs
-        if: ${{ steps.package.outputs.is-prerelease == 'false' }}
         working-directory: dist
-        run: npm publish
+        env:
+          NPM_TAG: ${{ steps.package.outputs.tag }}
+        run: npm publish --tag "$NPM_TAG"

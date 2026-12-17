@@ -1,6 +1,7 @@
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons/faArrowUpRightFromSquare';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { ReactNode, Ref, forwardRef, HTMLAttributeAnchorTarget } from 'react';
+import { safeLinkUrl } from 'helpers/safeLinkUrl';
 import { mxClsx } from '../../../utils/mxClsx';
 
 export type MxLinkVariantType =
@@ -35,6 +36,7 @@ interface MxLinkType {
 export const MxLink = forwardRef(
   (props: MxLinkType, ref: Ref<HTMLAnchorElement>) => {
     const {
+      to,
       disabled,
       children,
       className,
@@ -49,6 +51,7 @@ export const MxLink = forwardRef(
       <a
         target=""
         ref={ref}
+        href={safeLinkUrl(to)}
         {...rest}
         {...(rel ? { rel } : {})}
         className={mxClsx(

@@ -9,6 +9,7 @@ export * from './getMvxApiURL';
 export * from './getMvxChainId';
 export * from './getMvxExplorerAddress';
 export * from './safeImageUrl';
+export * from './safeLinkUrl';
 export * from './isValidAddressForChainType';
 export * from './resolveSubmittedTxHashes';
 export * from './serializeTransaction';

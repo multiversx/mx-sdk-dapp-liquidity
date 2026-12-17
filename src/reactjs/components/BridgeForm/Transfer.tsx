@@ -1,4 +1,4 @@
-import { IPlainTransactionObject } from '@multiversx/sdk-core/out';
+import type { IPlainTransactionObject } from '@multiversx/sdk-core';
 import { formatAmount } from '@multiversx/sdk-dapp-utils/out/helpers/formatAmount';
 import { useAppKitNetwork } from '@reown/appkit/react';
 import { AxiosError } from 'axios';

@@ -361,7 +361,7 @@ export const BridgeHistory = ({
                   </div>
                   {transaction.provider === ProviderType.MultiversxBridge && (
                     <a
-                      href={`${options.bridgeURL}/status/${transaction.txHash}`}
+                      href={`${options.bridgeURL}/status/${encodeURIComponent(transaction.txHash)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="liq-flex"

@@ -10,7 +10,7 @@ export const useBalances = () => {
   const { nativeAuthToken } = useWeb3App();
 
   const fetchBalances = async (chainId: string) => {
-    const url = `${getApiURL()}/user/balance/${address}?chainId=${chainId}`;
+    const url = `${getApiURL()}/user/balance/${encodeURIComponent(address ?? '')}?chainId=${encodeURIComponent(chainId)}`;
 
     try {
       const { data } = await axios.get<

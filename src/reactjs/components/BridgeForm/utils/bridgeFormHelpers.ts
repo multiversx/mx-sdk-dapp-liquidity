@@ -1,4 +1,6 @@
+import { isAddress } from 'viem';
 import { ChainType } from '../../../../types/chainType';
+import { TransactionNotSignedError } from '../../../../types/errors';
 import { TokenType } from '../../../../types/token';
 import { ServerTransaction } from '../../../../types/transaction';
 import { safeWindow } from '../../../constants';
@@ -43,6 +45,44 @@ export const updateUrlParams = ({
   safeWindow.history?.replaceState?.(null, '', newUrl);
   onNavigate?.(newUrl, { replace: true });
 };
+
+/**
+ * Builds the wagmi `sendTransaction` parameters for a server-built EVM transaction.
+ *
+ * Only the fields the bridge needs are forwarded (no nonce, fee or type overrides from the
+ * API), and `chainId` is pinned to the source chain the user selected: wagmi then refuses
+ * to send if the wallet is on another network, rather than broadcasting the deposit there.
+ */
+export function buildEvmSendParams(
+  transaction: ServerTransaction,
+  {
+    account,
+    chainId
+  }: { account: `0x${string}`; chainId: string | number | undefined }
+) {
+  const numericChainId = Number(chainId);
+
+  if (!Number.isSafeInteger(numericChainId) || numericChainId <= 0) {
+    throw new TransactionNotSignedError(
+      'Missing or invalid source chain for the EVM transaction'
+    );
+  }
+
+  if (!transaction.to || !isAddress(transaction.to, { strict: false })) {
+    throw new TransactionNotSignedError(
+      'Invalid recipient address returned for the EVM transaction'
+    );
+  }
+
+  return {
+    to: transaction.to,
+    data: transaction.data,
+    value: BigInt(transaction.value),
+    gas: BigInt(transaction.gasLimit),
+    account,
+    chainId: numericChainId
+  };
+}
 
 /** Prefer server transaction shape so signing matches the API even if chain metadata is stale. */
 export function resolveSigningChainType(
